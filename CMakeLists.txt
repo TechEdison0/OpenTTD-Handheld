@@ -266,6 +266,7 @@ include(SourceList)
 
 # Needed by everything that uses Squirrel
 include_directories(${CMAKE_SOURCE_DIR}/src/3rdparty/squirrel/include)
+include_directories(${CMAKE_BINARY_DIR}/generated)
 
 include(MSVCFilters)
 
@@ -282,14 +283,17 @@ endif()
 add_executable(openttd_test)
 
 # User-facing build label. Stable releases use the semantic version (e.g. "1.0");
-# pre-release/testing builds use the git-derived DATE-REPO-COMMIT string, e.g.
-# -DOPENTTD_HANDHELD_BUILD_LABEL=20261128-main-g188ec67a0b.
+# test builds use the series major version (C# 1.x, T# 2.x, D# 3.x), e.g.
+# -DOPENTTD_HANDHELD_BUILD_LABEL=2.x. It appears only in the window title and the
+# English main-menu footer; filenames and `openttd --version` keep the commit head.
 if(NOT DEFINED OPENTTD_HANDHELD_BUILD_LABEL OR OPENTTD_HANDHELD_BUILD_LABEL STREQUAL "")
     set(OPENTTD_HANDHELD_BUILD_LABEL "1.0")
 endif()
-target_compile_definitions(openttd_lib PRIVATE OPENTTD_HANDHELD_BUILD_LABEL="${OPENTTD_HANDHELD_BUILD_LABEL}")
-target_compile_definitions(openttd PRIVATE OPENTTD_HANDHELD_BUILD_LABEL="${OPENTTD_HANDHELD_BUILD_LABEL}")
-target_compile_definitions(openttd_test PRIVATE OPENTTD_HANDHELD_BUILD_LABEL="${OPENTTD_HANDHELD_BUILD_LABEL}")
+configure_file(
+    "${CMAKE_SOURCE_DIR}/cmake/handheld_version_label.h.in"
+    "${CMAKE_BINARY_DIR}/generated/handheld_version_label.h"
+    @ONLY
+)
 # All other files are added via target_sources()
 
 if(MSVC)

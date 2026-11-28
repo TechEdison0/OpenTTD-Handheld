@@ -17,13 +17,14 @@
 
 /**
  * User-facing build label.
- * Stable releases use the semantic version (e.g. "1.0"); pre-release/testing builds use
- * the git-derived DATE-REPO-COMMIT string (e.g. "20261128-main-g188ec67a0b"), passed via
- * -DOPENTTD_HANDHELD_BUILD_LABEL=<label>.
+ * Stable releases use the semantic version (e.g. "1.0"); test builds use the series
+ * major version (C# 1.x, T# 2.x, D# 3.x), e.g. "2.x", passed via
+ * -DOPENTTD_HANDHELD_BUILD_LABEL=<label>. It changes only the window title and the
+ * English main-menu footer; filenames and `openttd --version` keep the commit head.
+ * The value comes from a configure-generated header so a label change recompiles only
+ * the two translation units that use it.
  */
-#ifndef OPENTTD_HANDHELD_BUILD_LABEL
-#define OPENTTD_HANDHELD_BUILD_LABEL "1.0"
-#endif
+#include "handheld_version_label.h"
 
 inline constexpr std::string_view HANDHELD_BUILD_LABEL = OPENTTD_HANDHELD_BUILD_LABEL;
 

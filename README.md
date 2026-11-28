@@ -107,7 +107,7 @@ Pre-release **T0 touch architecture** (`v20261128-t0-touch-architecture`)
 
 Highlights:
 - New `src/touch/` subsystem beside `src/gamepad/` providing an Android-only absolute-tap touch backend; the donor overlay controls and in-game Android settings entry are removed.
-- Build label mechanism (`OPENTTD_HANDHELD_BUILD_LABEL`) so the window caption and English main-menu footer display the pre-release tag (`OpenTTD Handheld v20261128-t0-touch-architecture`) on Linux, Windows and Android.
+- Build label mechanism (`OPENTTD_HANDHELD_BUILD_LABEL`) so the window caption and English main-menu footer display the series target (`OpenTTD Handheld 1.x` / `2.x` / `3.x`) on Linux, Windows and Android; filenames keep the commit head.
 - Android library loading fixed: only `libmain.so` is loaded; no separate `libhidapi.so`.
 - All three targets compile with `GAMEPAD_DEBUG_OFF`; controller diagnostics window absent.
 
@@ -156,17 +156,23 @@ the decision log live in the workspace `research/` directory next to this clone.
 
 ## Compiling
 
-Linux:
+Install ccache (`sudo apt install -y ccache`) before configuring and pass it as a compiler
+launcher; CMake does not enable it automatically. It is safe for the MinGW cross-build.
+
+Linux (native GCC 13 ICEs under high parallelism — use `-j1`):
 
 ```bash
-cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build --parallel
+cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+  -DCMAKE_C_COMPILER_LAUNCHER=ccache -DCMAKE_CXX_COMPILER_LAUNCHER=ccache \
+  -DCMAKE_C_FLAGS=-DGAMEPAD_DEBUG_OFF -DCMAKE_CXX_FLAGS=-DGAMEPAD_DEBUG_OFF \
+  -DOPENTTD_HANDHELD_BUILD_LABEL=<label>
+cmake --build build --target openttd -j1
 ```
 
 Android (JDK 17+, SDK/NDK, CMake ≥ 3.31, Ninja, vcpkg):
 
 ```bash
-cd os/android && ./gradlew assembleDebug
+cd os/android && OPENTTD_ABIS=arm64-v8a ./gradlew -Popenttd.buildLabel=<label> assembleDebug
 ```
 
 Windows produces a statically linked `openttd.exe` via MinGW cross-build. It needs
@@ -178,7 +184,11 @@ rather than a one-liner:
 sudo apt install -y gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix
 ```
 
-Release builds must add `-DGAMEPAD_DEBUG_OFF` on Linux and Windows; Android injects
+Windows uses `-j4` with MinGW (GCC 13-win32; the Linux `-j1` ICE workaround does not
+apply there). Test builds set `<label>` to the series target — `1.x` controller, `2.x`
+touch, `3.x` dual-screen — which changes only the window title and English footer;
+filenames and `openttd --version` keep the commit head. Stable releases use the semantic
+version. Release builds add `-DGAMEPAD_DEBUG_OFF` on Linux and Windows; Android injects
 the same define through Gradle. The exact current recipes live in the maintainer's
 build notes (`research/DECISIONS.md` and the project skill). See also `COMPILING.md`,
 `os/android/README.md`, `THIRD_PARTY_NOTES.md`, `upstream-port/README.md` and
