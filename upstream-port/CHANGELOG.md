@@ -3,6 +3,31 @@
 Fork-only changelog. Upstream OpenTTD changes belong to the upstream project; this
 file records only what this fork adds.
 
+## 2026-11-28 — `v20261128-t2-touch-gestures` (pre-release)
+
+**T2 Touch Gestures** — the full trackpad gesture set is live on touch-only devices, with controller detection and mapping selecting Absolute mode automatically.
+
+### What's in it
+- Trackpad mode runs the donor gesture engine: tap and double tap, tap-then-drag, two-finger tap as right click, two-finger pan and wheel, pinch zoom and a three-finger text-input toggle.
+- Touch settings offers only Absolute and Trackpad. Absolute stays tap-to-click; the fully disabled mode is gone.
+- The startup default is resolved after controller configuration loads: no controller selects Trackpad, a detected controller profile selects Absolute.
+- Mapping a controller while in Trackpad mode switches to Absolute and persists that choice.
+- The window caption and English main-menu footer show `OpenTTD Handheld 2.x`; filenames and `openttd --version` keep the commit head.
+
+### Fixed
+- The touch default no longer ignored detected controllers because it was decided before gamepads were started.
+- An explicitly saved touch choice still survives restarts.
+
+### Verified
+- All three targets built green with `GAMEPAD_DEBUG_OFF`; the controller diagnostics marker is absent from every artifact.
+- Maintainer verified both touch modes and the automatic switching on the standard matrix: New Game, the roads dropdown with text entry, and the on-screen keyboard appearing only after touch input.
+
+### Release details
+- Upstream pin: OpenTTD `16.0-RC1` (`07b339c0aaeb0a87be9490b2f1c3f17c6b00b837`); Android glue donor: `psyycker/openttd-android` @ `9407a7f`.
+- Fork build commit: the commit tagged `v20261128-t2-touch-gestures` on `main`.
+- Base graphics, sound and music sets are excluded from every package.
+- Licensed under GPL-2.0. This is an experimental pre-release built with AI-assisted work reviewed by the maintainer; it is not endorsed by OpenTTD.
+
 ## 2026-11-28 — `v1.0` (stable release)
 
 - Project and GitHub repository renamed to OpenTTD-Handheld; Android package namespace
@@ -30,7 +55,7 @@ file records only what this fork adds.
 Gamepads: 8BitDo Ultimate 2 (Bluetooth + USB 2.4 GHz dongle), 8BitDo SN30 Pro (Bluetooth)
 and 8BitDo Ultimate MG (Bluetooth).
 
-## 2026-11-28 — `v20261128-t0-touch-architecture` (pre-release, staged)
+## 2026-11-28 — `v20261128-t0-touch-architecture` (pre-release)
 
 **T0 Touch Architecture** — source-forward Android touch backend beside `gamepad/`, donor glue demoted to research, overlay controls removed.
 
@@ -46,18 +71,15 @@ and 8BitDo Ultimate MG (Bluetooth).
 - Main-menu footer invalid parameter bug: `STR_INTRO_VERSION` uses `{RAW_STRING}` placeholder for the runtime label (commit `8160c9e288`).
 
 ### Verified
-- All three targets built green at the commit tagged `v20261128-t0-touch-architecture`; artifacts staged in `Builds/` with the same display label.
+- All three targets built green at the commit tagged `v20261128-t0-touch-architecture`.
 - Linux x86_64, Windows x86_64 (Wine), Android arm64-v8a APK contain the correct title label and lack `Controller Diagnostics` string.
-- Manual device test pending.
+- Device tested on KDE Neon (Linux), Wine 9.0 (Windows), Galaxy S25 Ultra and Galaxy A11+ (Android).
 
 ### Release details
 - Upstream pin: OpenTTD `16.0-RC1` (`07b339c0aaeb0a87be9490b2f1c3f17c6b00b837`); Android glue donor: `psyycker/openttd-android` @ `9407a7f`.
 - Fork build commit: the commit tagged `v20261128-t0-touch-architecture` on `main`.
 - Base graphics, sound and music sets are excluded from every package.
 - Licensed under GPL-2.0. This is an experimental pre-release built with AI-assisted work reviewed by the maintainer; it is not endorsed by OpenTTD.
-
-### Next chunk
-T1 — Android-only Touch GUI under Controller menu: Touch On/Off toggle, default Disabled when a saved controller profile loads, Trackpad as default enabled mode, absolute-tap fallback when enabled, capslock-style modifier toggles (Ctrl, Shift, left/right click, Escape).
 
 ## 2026-11-27 — `v20261127-c6-axis-configuration-menu` (C6 complete)
 
@@ -422,7 +444,7 @@ and Android artifacts were built from that same revision, with
   `-DGAMEPAD_DEBUG_OFF`; the C0-era debug screen is absent everywhere, including the
   Android auto-open path.
 - Android: `useLegacyPackaging = false` (candidate fix for the Waydroid install failure
-  on the duo; see `research/TOUCH-PLAN.md`/skill notes).
+  on the duo).
 
 ### Verified
 

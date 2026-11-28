@@ -103,7 +103,14 @@ releases page for provenance, but v1.0 is the supported current release.
 
 ## Development snapshots
 
-Pre-release **T0 touch architecture** (`v20261128-t0-touch-architecture`) 
+Pre-release **T2 touch gestures** ([`v20261128-t2-touch-gestures`](https://github.com/TechEdison0/OpenTTD-Handheld/releases/tag/v20261128-t2-touch-gestures))
+
+Highlights:
+- Trackpad mode runs the full gesture engine on touch-only devices: tap, double tap, tap-then-drag, two-finger right click, pan, pinch zoom and a three-finger text-input toggle.
+- Touch settings offers only Absolute and Trackpad; a detected controller or a newly mapped controller selects Absolute automatically.
+- The window caption and English footer show `OpenTTD Handheld 2.x`; filenames and `openttd --version` keep the commit head.
+
+Pre-release **T0 touch architecture** ([`v20261128-t0-touch-architecture`](https://github.com/TechEdison0/OpenTTD-Handheld/releases/tag/v20261128-t0-touch-architecture))
 
 Highlights:
 - New `src/touch/` subsystem beside `src/gamepad/` providing an Android-only absolute-tap touch backend; the donor overlay controls and in-game Android settings entry are removed.
@@ -151,8 +158,7 @@ guarantee that other hardware will work.
 | `.github/workflows/ci-desktop.yml`, `ci-android.yml` | this fork's own build checks |
 
 Upstream is tracked on the `upstream` remote; `main` is the integration branch and
-`1.x` is the v1.x release branch and repository landing branch. Design research and
-the decision log live in the workspace `research/` directory next to this clone.
+`1.x` is the v1.x release branch and repository landing branch.
 
 ## Compiling
 
@@ -189,10 +195,8 @@ apply there). Test builds set `<label>` to the series target — `1.x` controlle
 touch, `3.x` dual-screen — which changes only the window title and English footer;
 filenames and `openttd --version` keep the commit head. Stable releases use the semantic
 version. Release builds add `-DGAMEPAD_DEBUG_OFF` on Linux and Windows; Android injects
-the same define through Gradle. The exact current recipes live in the maintainer's
-build notes (`research/DECISIONS.md` and the project skill). See also `COMPILING.md`,
-`os/android/README.md`, `THIRD_PARTY_NOTES.md`, `upstream-port/README.md` and
-`upstream-port/LICENSES.md`.
+the same define through Gradle. See also `COMPILING.md`, `os/android/README.md`,
+`THIRD_PARTY_NOTES.md`, `upstream-port/README.md` and `upstream-port/LICENSES.md`.
 
 ## Credits and licensing
 
