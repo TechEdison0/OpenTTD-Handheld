@@ -15,6 +15,9 @@
 
 #include "controller_config.h"
 #include "gamepad.h"
+#ifdef __ANDROID__
+#include "../touch/touch.h"
+#endif
 
 #include "../ini_type.h"
 #include "../window_func.h"
@@ -488,6 +491,9 @@ static void AdvanceMappingStep()
 		_mapping_phase = MappingPhase::Idle;
 		_mapping_use_logical = false;
 		WriteConfigFile(SelectedGuid(), _mapping_values);
+#ifdef __ANDROID__
+		TouchNotifyControllerMapped();
+#endif
 		InvalidateWindowData(WindowClass::Controller, 0);
 		return;
 	}

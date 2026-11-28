@@ -12,6 +12,9 @@
 #include "blitter/factory.hpp"
 #include "gamepad/gamepad.h"
 #include "gamepad/controller_config.h"
+#ifdef __ANDROID__
+#include "touch/touch.h"
+#endif
 #include "sound/sound_driver.hpp"
 #include "music/music_driver.hpp"
 #include "video/video_driver.hpp"
@@ -800,6 +803,9 @@ int openttd_main(std::span<std::string_view> arguments)
 
 	StartGamepads();
 	LoadControllerConfig();
+#ifdef __ANDROID__
+	TouchApplyControllerDefault();
+#endif
 
 	VideoDriver::GetInstance()->MainLoop();
 

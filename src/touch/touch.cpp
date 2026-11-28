@@ -21,13 +21,12 @@
 
 /** Active touch feature set. Default set by TouchInit from controller.cfg or controller profile. */
 static TouchMode _touch_mode = TouchMode::Absolute;
+static bool _touch_mode_explicit = false; ///< True once a mode was saved by the user.
 static TouchTrackpad _touch_trackpad;
 
 /** Initialise the touch backend: load the persisted mode or default to working Absolute taps. */
 void TouchInit()
 {
-	bool have_saved_mode = false;
-
 	IniFile ini{};
 	ini.LoadFromDisk(_controller_file, Subdirectory::None);
 
@@ -42,19 +41,34 @@ void TouchInit()
 				if (val >= 0 && val <= 2) {
 					/* T2 briefly persisted `Disabled = 2`; it meant Absolute, not no touch. */
 					_touch_mode = val == 2 ? TouchMode::Absolute : static_cast<TouchMode>(val);
-					have_saved_mode = true;
+					_touch_mode_explicit = true;
 				}
 			}
 		}
 	}
 
-	if (!have_saved_mode) {
-		/* A controller profile is authoritative and implies Absolute; no controller gets gestures. */
-		_touch_mode = GetGamepadSelection() >= 0 ? TouchMode::Absolute : TouchMode::Trackpad;
+	if (!_touch_mode_explicit) {
+		/* Gamepads start after the video driver, so resolve the controller default later. */
+		_touch_mode = TouchMode::Trackpad;
 	}
 
 	TouchAbsoluteReset();
 	_touch_trackpad.Initialize();
+}
+
+/** Apply the controller-authoritative default once controller.cfg has been loaded. */
+void TouchApplyControllerDefault()
+{
+	if (!_touch_mode_explicit && GetGamepadSelection() >= 0) TouchSetMode(TouchMode::Absolute);
+}
+
+/** A newly mapped controller is authoritative: leave Trackpad mode for Absolute taps. */
+void TouchNotifyControllerMapped()
+{
+	if (TouchGetMode() == TouchMode::Trackpad) {
+		TouchSetMode(TouchMode::Absolute);
+		TouchSaveMode();
+	}
 }
 
 /**
@@ -109,6 +123,7 @@ void TouchSetMode(TouchMode mode)
 /** Persist the current touch mode to controller.cfg. */
 void TouchSaveMode()
 {
+	_touch_mode_explicit = true;
 	IniFile ini{};
 	ini.LoadFromDisk(_controller_file, Subdirectory::None);
 	IniGroup &settings = ini.GetOrCreateGroup("controller");

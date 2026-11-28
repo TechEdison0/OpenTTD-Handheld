@@ -21,6 +21,8 @@ enum class TouchMode : uint8_t {
 };
 
 void TouchInit();
+void TouchApplyControllerDefault();
+void TouchNotifyControllerMapped();
 void TouchHandleEvent(const SDL_Event &ev);
 void TouchTick();
 TouchMode TouchGetMode();
