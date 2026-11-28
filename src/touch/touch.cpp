@@ -11,7 +11,6 @@
 #include "../gfx_func.h"
 #include "../gamepad/actions.h"
 #include "../gamepad/controller_config.h"  // _controller_file
-#include "../gamepad/gamepad.h"            // GetGamepadSelection
 #include "touch.h"
 #include "touch_absolute.h"
 #include "../ini_type.h"
@@ -21,9 +20,11 @@
 /** Active touch feature set. Default set by TouchInit from controller.cfg or controller profile. */
 static TouchMode _touch_mode = TouchMode::Absolute;
 
-/** Initialise the touch backend: load persisted mode or default based on controller profile. */
+/** Initialise the touch backend: load the persisted mode or default to working Absolute taps. */
 void TouchInit()
 {
+	bool have_saved_mode = false;
+
 	IniFile ini{};
 	ini.LoadFromDisk(_controller_file, Subdirectory::None);
 
@@ -37,18 +38,20 @@ void TouchInit()
 				}
 				if (val >= 0 && val <= static_cast<int>(TouchMode::Trackpad)) {
 					_touch_mode = static_cast<TouchMode>(val);
+					have_saved_mode = true;
 				}
 			}
 		}
 	}
 
-	// If not set from config, default based on whether a controller profile is loaded.
-	if (_touch_mode == TouchMode::Absolute) { // default static value
-		int sel = GetGamepadSelection();
-		if (sel < 0) {
-			_touch_mode = TouchMode::Trackpad;
-		}
-	}
+	/*
+	 * T1 ships Trackpad as an inert placeholder, so defaulting to it leaves no
+	 * working touch input. Absolute is the only functional mode in this chunk;
+	 * default to it and honour an explicitly saved mode on every startup. The
+	 * controller-authoritative default is finalised in T2 with a real Disabled
+	 * state, rather than overloading Absolute as a sentinel here.
+	 */
+	if (!have_saved_mode) _touch_mode = TouchMode::Absolute;
 
 	TouchAbsoluteReset();
 }
