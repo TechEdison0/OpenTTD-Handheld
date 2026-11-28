@@ -11,14 +11,17 @@
 #include "../gfx_func.h"
 #include "../gamepad/actions.h"
 #include "../gamepad/controller_config.h"  // _controller_file
+#include "../gamepad/gamepad.h"            // GetGamepadSelection()
 #include "touch.h"
 #include "touch_absolute.h"
+#include "touch_trackpad.h"
 #include "../ini_type.h"
 
 #include "../safeguards.h"
 
 /** Active touch feature set. Default set by TouchInit from controller.cfg or controller profile. */
 static TouchMode _touch_mode = TouchMode::Absolute;
+static TouchTrackpad _touch_trackpad;
 
 /** Initialise the touch backend: load the persisted mode or default to working Absolute taps. */
 void TouchInit()
@@ -36,7 +39,7 @@ void TouchInit()
 					if (c < '0' || c > '9') break;
 					val = val * 10 + (c - '0');
 				}
-				if (val >= 0 && val <= static_cast<int>(TouchMode::Trackpad)) {
+				if (val >= 0 && val <= static_cast<int>(TouchMode::Disabled)) {
 					_touch_mode = static_cast<TouchMode>(val);
 					have_saved_mode = true;
 				}
@@ -44,16 +47,13 @@ void TouchInit()
 		}
 	}
 
-	/*
-	 * T1 ships Trackpad as an inert placeholder, so defaulting to it leaves no
-	 * working touch input. Absolute is the only functional mode in this chunk;
-	 * default to it and honour an explicitly saved mode on every startup. The
-	 * controller-authoritative default is finalised in T2 with a real Disabled
-	 * state, rather than overloading Absolute as a sentinel here.
-	 */
-	if (!have_saved_mode) _touch_mode = TouchMode::Absolute;
+	if (!have_saved_mode) {
+		/* T2 defaults: a resolved controller profile is authoritative. */
+		_touch_mode = GetGamepadSelection() >= 0 ? TouchMode::Disabled : TouchMode::Trackpad;
+	}
 
 	TouchAbsoluteReset();
+	_touch_trackpad.Initialize();
 }
 
 /**
@@ -71,16 +71,18 @@ void TouchHandleEvent(const SDL_Event &ev)
 			return;
 	}
 
-	NotifyTouchActivity();
-
 	switch (_touch_mode) {
 		case TouchMode::Absolute:
+			NotifyTouchActivity();
 			TouchAbsoluteHandleEvent(ev);
 			break;
 
 		case TouchMode::Trackpad:
-			/* Reserved for the later gesture chunk. */
+			_touch_trackpad.HandleEvent(ev);
 			break;
+
+		case TouchMode::Disabled:
+			return;
 	}
 
 	_cursor.in_window = true;
@@ -89,6 +91,7 @@ void TouchHandleEvent(const SDL_Event &ev)
 /** Handle timed touch work; the absolute backend is event-driven only. */
 void TouchTick()
 {
+	if (_touch_mode == TouchMode::Trackpad) _touch_trackpad.Tick();
 }
 
 /** @return The active touch feature set. */
@@ -102,6 +105,7 @@ void TouchSetMode(TouchMode mode)
 {
 	_touch_mode = mode;
 	TouchAbsoluteReset();
+	if (mode == TouchMode::Trackpad) _touch_trackpad.Initialize();
 }
 
 /** Persist the current touch mode to controller.cfg. */

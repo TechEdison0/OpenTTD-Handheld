@@ -58,7 +58,8 @@ struct TouchSettingsWindow : Window {
 	{
 		if (widget == WID_TW_MODE) {
 			TouchMode current = TouchGetMode();
-			TouchMode next = (current == TouchMode::Trackpad) ? TouchMode::Absolute : TouchMode::Trackpad;
+			TouchMode next = (current == TouchMode::Disabled) ? TouchMode::Absolute
+			: (current == TouchMode::Absolute) ? TouchMode::Trackpad : TouchMode::Disabled;
 			TouchSetMode(next);
 			TouchSaveMode();
 			this->SetDirty();
@@ -69,7 +70,9 @@ struct TouchSettingsWindow : Window {
 	{
 		if (widget == WID_TW_MODE) {
 			TouchMode mode = TouchGetMode();
-			if (mode == TouchMode::Trackpad) {
+			if (mode == TouchMode::Disabled) {
+				return std::string{GetString(STR_TOUCH_MODE_DISABLED)};
+			} else if (mode == TouchMode::Trackpad) {
 				return std::string{GetString(STR_TOUCH_MODE_TRACKPAD)};
 			} else {
 				return std::string{GetString(STR_TOUCH_MODE_ABSOLUTE)};
