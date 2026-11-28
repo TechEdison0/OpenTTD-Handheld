@@ -39,8 +39,9 @@ void TouchInit()
 					if (c < '0' || c > '9') break;
 					val = val * 10 + (c - '0');
 				}
-				if (val >= 0 && val <= static_cast<int>(TouchMode::Disabled)) {
-					_touch_mode = static_cast<TouchMode>(val);
+				if (val >= 0 && val <= 2) {
+					/* T2 briefly persisted `Disabled = 2`; it meant Absolute, not no touch. */
+					_touch_mode = val == 2 ? TouchMode::Absolute : static_cast<TouchMode>(val);
 					have_saved_mode = true;
 				}
 			}
@@ -48,8 +49,8 @@ void TouchInit()
 	}
 
 	if (!have_saved_mode) {
-		/* T2 defaults: a resolved controller profile is authoritative. */
-		_touch_mode = GetGamepadSelection() >= 0 ? TouchMode::Disabled : TouchMode::Trackpad;
+		/* A controller profile is authoritative and implies Absolute; no controller gets gestures. */
+		_touch_mode = GetGamepadSelection() >= 0 ? TouchMode::Absolute : TouchMode::Trackpad;
 	}
 
 	TouchAbsoluteReset();
@@ -80,9 +81,6 @@ void TouchHandleEvent(const SDL_Event &ev)
 		case TouchMode::Trackpad:
 			_touch_trackpad.HandleEvent(ev);
 			break;
-
-		case TouchMode::Disabled:
-			return;
 	}
 
 	_cursor.in_window = true;

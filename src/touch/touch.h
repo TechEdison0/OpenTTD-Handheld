@@ -16,9 +16,8 @@
 
 /** The active touch feature set. */
 enum class TouchMode : uint8_t {
-	Absolute = 0, ///< Absolute tap position with tap-to-click only (minimal mode).
+	Absolute = 0, ///< Absolute tap position with tap-to-click only (minimal mode); also the controller-authoritative mode.
 	Trackpad = 1, ///< Full gesture mode (trackpad-like).
-	Disabled = 2, ///< Touch input ignored; controller or mouse remains authoritative.
 };
 
 void TouchInit();
