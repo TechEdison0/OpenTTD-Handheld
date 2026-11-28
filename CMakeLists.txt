@@ -281,8 +281,9 @@ else()
 endif()
 add_executable(openttd_test)
 
-# User-facing build label. Stable releases use "1.0"; pre-release builds override this
-# with the release tag, e.g. -DOPENTTD_HANDHELD_BUILD_LABEL=v20261128-t0-touch-architecture.
+# User-facing build label. Stable releases use the semantic version (e.g. "1.0");
+# pre-release/testing builds use the git-derived DATE-REPO-COMMIT string, e.g.
+# -DOPENTTD_HANDHELD_BUILD_LABEL=20261128-main-g188ec67a0b.
 if(NOT DEFINED OPENTTD_HANDHELD_BUILD_LABEL OR OPENTTD_HANDHELD_BUILD_LABEL STREQUAL "")
     set(OPENTTD_HANDHELD_BUILD_LABEL "1.0")
 endif()

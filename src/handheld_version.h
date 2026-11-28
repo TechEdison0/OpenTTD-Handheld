@@ -17,8 +17,9 @@
 
 /**
  * User-facing build label.
- * Stable releases use "1.0"; pre-release builds override with the release tag via
- * -DOPENTTD_HANDHELD_BUILD_LABEL="v20261128-t0-touch-architecture" (or similar).
+ * Stable releases use the semantic version (e.g. "1.0"); pre-release/testing builds use
+ * the git-derived DATE-REPO-COMMIT string (e.g. "20261128-main-g188ec67a0b"), passed via
+ * -DOPENTTD_HANDHELD_BUILD_LABEL=<label>.
  */
 #ifndef OPENTTD_HANDHELD_BUILD_LABEL
 #define OPENTTD_HANDHELD_BUILD_LABEL "1.0"
