@@ -114,6 +114,7 @@ guarantee that other hardware will work.
 | v1.0 | Windows | Wine 9.0 |
 | v1.0 | Android | Galaxy S25 Ultra |
 | v1.0 | Android | Galaxy A11+ |
+| v1.0 | Android | Retroid Pocket 6 (both Xbox and Retroid controller modes) |
 | `v20261127-c4-viewport-movement` | Android | Retroid Pocket Duo (top screen) |
 | `v20261127-c4-viewport-movement` | Android | AYN Odin 2 Portal |
 
